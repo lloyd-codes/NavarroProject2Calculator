@@ -430,7 +430,10 @@
   });
 
   // Currency converter listeners
-  document.getElementById('currencyAmount').addEventListener('input', convertCurrency);
+  document.getElementById('currencyAmount').addEventListener('input', function (e) {
+    e.target.value = e.target.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
+    convertCurrency();
+  });
   document.getElementById('fromCurrency').addEventListener('change', convertCurrency);
   document.getElementById('toCurrencyCode').addEventListener('change', convertCurrency);
 

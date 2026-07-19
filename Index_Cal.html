@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="Style_Cal.css">
+  <link rel="stylesheet" href="Style_Cal.css?v=6">
 </head>
 <body>
   <div class="container">
@@ -81,7 +81,7 @@
         </div>
         <div class="currency-content">
           <div class="currency-input">
-            <input type="number" id="currencyAmount" placeholder="Amount" value="1">
+            <input type="text" inputmode="decimal" id="currencyAmount" placeholder="Amount" value="1" autocomplete="off">
             <select id="fromCurrency">
               <option value="USD">USD</option>
               <option value="EUR">EUR</option>
@@ -92,7 +92,7 @@
           </div>
           <div class="currency-swap">⇄</div>
           <div class="currency-input">
-            <input type="number" id="toCurrency" placeholder="Result" readonly>
+            <input type="text" id="toCurrency" placeholder="Result" readonly tabindex="-1">
             <select id="toCurrencyCode">
               <option value="EUR">EUR</option>
               <option value="USD">USD</option>
