@@ -28,6 +28,7 @@
   const historyPanel = document.getElementById('historyPanel');
   const currencyPanel = document.getElementById('currencyPanel');
   const historyList = document.getElementById('historyList');
+  const chromaStage = document.getElementById('chromaStage');
 
   /* ────────────────────────────────────────
      DISPLAY
@@ -323,15 +324,106 @@
   }
 
   /* ────────────────────────────────────────
+     CHROMA CARD
+  ──────────────────────────────────────── */
+
+  function setupChromaCard() {
+    if (!chromaStage || !window.matchMedia || !window.requestAnimationFrame) return;
+
+    const finePointerQuery = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
+    const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let enabled = finePointerQuery.matches && !reduceMotionQuery.matches;
+    let pendingPointer = null;
+    let frameId = 0;
+
+    function resetChroma() {
+      pendingPointer = null;
+      if (frameId) {
+        window.cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
+
+      chromaStage.classList.remove('is-chroma-active');
+      chromaStage.style.setProperty('--chroma-x', '50%');
+      chromaStage.style.setProperty('--chroma-y', '50%');
+      chromaStage.style.setProperty('--chroma-angle', '90deg');
+      chromaStage.style.setProperty('--chroma-tilt-x', '0deg');
+      chromaStage.style.setProperty('--chroma-tilt-y', '0deg');
+      chromaStage.style.setProperty('--chroma-shift-x', '0px');
+      chromaStage.style.setProperty('--chroma-rgb-x', '0px');
+      chromaStage.style.setProperty('--chroma-rgb-y', '0px');
+      chromaStage.style.setProperty('--chroma-scale', '1');
+    }
+
+    function renderChroma() {
+      frameId = 0;
+      if (!enabled || !pendingPointer) return;
+
+      const rect = chromaStage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const x = Math.min(Math.max((pendingPointer.x - rect.left) / rect.width, 0), 1);
+      const y = Math.min(Math.max((pendingPointer.y - rect.top) / rect.height, 0), 1);
+      const normalizedX = (x * 2) - 1;
+      const normalizedY = 1 - (y * 2);
+      const angle = Math.atan2(-normalizedY, normalizedX) * (180 / Math.PI) + 90;
+
+      chromaStage.style.setProperty('--chroma-x', `${(x * 100).toFixed(2)}%`);
+      chromaStage.style.setProperty('--chroma-y', `${(y * 100).toFixed(2)}%`);
+      chromaStage.style.setProperty('--chroma-angle', `${angle.toFixed(2)}deg`);
+      chromaStage.style.setProperty('--chroma-tilt-x', `${(-normalizedY * 6.5).toFixed(2)}deg`);
+      chromaStage.style.setProperty('--chroma-tilt-y', `${(normalizedX * 7).toFixed(2)}deg`);
+      chromaStage.style.setProperty('--chroma-shift-x', `${(normalizedX * 3).toFixed(2)}px`);
+      chromaStage.style.setProperty('--chroma-rgb-x', `${(normalizedX * 4).toFixed(2)}px`);
+      chromaStage.style.setProperty('--chroma-rgb-y', `${(-normalizedY * 4).toFixed(2)}px`);
+      chromaStage.style.setProperty('--chroma-scale', (1 - (normalizedY * 0.015)).toFixed(4));
+    }
+
+    function queueChroma(event) {
+      if (!enabled || event.pointerType === 'touch') return;
+      chromaStage.classList.add('is-chroma-active');
+      pendingPointer = { x: event.clientX, y: event.clientY };
+      if (!frameId) frameId = window.requestAnimationFrame(renderChroma);
+    }
+
+    function handlePointerEnter(event) {
+      if (!enabled || event.pointerType === 'touch') return;
+      chromaStage.classList.add('is-chroma-active');
+      queueChroma(event);
+    }
+
+    function syncChromaAvailability() {
+      enabled = finePointerQuery.matches && !reduceMotionQuery.matches;
+      if (!enabled) resetChroma();
+    }
+
+    chromaStage.addEventListener('pointerenter', handlePointerEnter);
+    chromaStage.addEventListener('pointermove', queueChroma);
+    chromaStage.addEventListener('pointerleave', resetChroma);
+    chromaStage.addEventListener('pointercancel', resetChroma);
+    window.addEventListener('blur', resetChroma);
+
+    [finePointerQuery, reduceMotionQuery].forEach(query => {
+      if (typeof query.addEventListener === 'function') {
+        query.addEventListener('change', syncChromaAvailability);
+      } else if (typeof query.addListener === 'function') {
+        query.addListener(syncChromaAvailability);
+      }
+    });
+
+    resetChroma();
+  }
+
+  /* ────────────────────────────────────────
      RIPPLE EFFECT
   ──────────────────────────────────────── */
 
   function spawnRipple(btn, e) {
     const ripple = document.createElement('span');
     ripple.className = 'ripple-el';
-    const rect = btn.getBoundingClientRect();
-    ripple.style.left = (e.clientX - rect.left) + 'px';
-    ripple.style.top  = (e.clientY - rect.top)  + 'px';
+    const hasLocalPoint = e.target === btn && Number.isFinite(e.offsetX) && Number.isFinite(e.offsetY);
+    ripple.style.left = (hasLocalPoint ? e.offsetX : btn.clientWidth / 2) + 'px';
+    ripple.style.top  = (hasLocalPoint ? e.offsetY : btn.clientHeight / 2) + 'px';
     btn.appendChild(ripple);
     setTimeout(() => ripple.remove(), 450);
   }
@@ -462,6 +554,7 @@
   });
 
   /* ── Init ── */
+  setupChromaCard();
   loadTheme();
   render();
 

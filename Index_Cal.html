@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="Style_Cal.css?v=6">
+  <link rel="stylesheet" href="Style_Cal.css?v=7">
 </head>
 <body>
   <div class="container">
@@ -22,7 +22,9 @@
     </div>
 
     <div class="main-content">
-      <div class="calculator" role="main" aria-label="Calculator">
+      <div class="chroma-stage" id="chromaStage">
+        <div class="calculator" role="main" aria-label="Calculator">
+          <div class="chroma-overlay" aria-hidden="true"></div>
         <div class="display">
           <div class="display-badge" aria-hidden="true"></div>
           <div class="display-expr" id="expr"></div>
@@ -63,6 +65,7 @@
           <button class="key" data-a="dot">.</button>
           <button class="key key-eq" data-a="eq">=</button>
         </div>
+      </div>
       </div>
 
       <div class="history-panel" id="historyPanel" hidden>
@@ -108,6 +111,6 @@
     <p class="hint">Keyboard supported · ESC to clear</p>
   </div>
 
-  <script src="Interaction.js" defer></script>
+  <script src="Interaction.js?v=2" defer></script>
 </body>
 </html>
