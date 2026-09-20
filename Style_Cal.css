@@ -546,11 +546,54 @@ body {
 }
 
 /* ── Container & Layout ── */
+.calculator-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 64px;
+  max-width: calc(100% - 48px);
+  margin: 40px auto;
+}
+
+.wireframe-panel {
+  --wireframe-edge: 186, 163, 255;
+  --wireframe-depth: 89, 142, 226;
+  --wireframe-vertex: 234, 225, 255;
+  position: relative;
+  flex: 0 0 360px;
+  width: 360px;
+  aspect-ratio: 1;
+  isolation: isolate;
+}
+
+.wireframe-panel::before {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--wireframe-edge), 0.055), transparent 70%);
+  pointer-events: none;
+}
+
+.wireframe-panel canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.wireframe-panel canvas:active {
+  cursor: grabbing;
+}
+
 .container {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 20px;
+  min-width: 0;
 }
 
 .header {
@@ -881,6 +924,12 @@ body.light-theme .chroma-overlay {
   );
 }
 
+body.light-theme .wireframe-panel {
+  --wireframe-edge: 112, 67, 190;
+  --wireframe-depth: 87, 133, 191;
+  --wireframe-vertex: 105, 65, 174;
+}
+
 body.light-theme .calculator {
   background: var(--bg-calc);
   box-shadow:
@@ -1030,6 +1079,12 @@ body.neon-theme {
   --chroma-violet:  157, 78, 255;
 }
 
+body.neon-theme .wireframe-panel {
+  --wireframe-edge: 0, 230, 240;
+  --wireframe-depth: 155, 60, 226;
+  --wireframe-vertex: 171, 255, 244;
+}
+
 body.neon-theme .display-badge {
   background: #ff00ff;
   box-shadow: 0 0 20px #ff00ff;
@@ -1091,6 +1146,45 @@ body.neon-theme .currency-input select option {
 }
 
 /* ── Scrollbar Styling ── */
+@media (max-width: 1120px) {
+  .container {
+    width: 320px;
+  }
+
+  .main-content {
+    max-width: 320px;
+  }
+}
+
+@media (max-width: 800px) {
+  .calculator-layout {
+    gap: 32px;
+  }
+
+  .wireframe-panel {
+    flex-basis: 280px;
+    width: 280px;
+  }
+}
+
+@media (max-width: 700px) {
+  .calculator-layout {
+    flex-direction: column;
+    gap: 16px;
+    max-width: calc(100% - 32px);
+    margin: 24px auto;
+  }
+
+  .wireframe-panel {
+    flex: none;
+    width: 220px;
+  }
+
+  .container {
+    width: min(320px, calc(100vw - 32px));
+  }
+}
+
 @media (max-width: 380px) {
   .chroma-stage {
     width: calc(100vw - 32px);

@@ -7,9 +7,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="Style_Cal.css?v=7">
+  <link rel="stylesheet" href="Style_Cal.css?v=8">
 </head>
 <body>
+  <div class="calculator-layout">
+    <div class="wireframe-panel" id="wireframePanel" aria-hidden="true">
+      <canvas id="wireframeBall"></canvas>
+    </div>
   <div class="container">
     <div class="header">
       <h1 class="page-label">Calculator</h1>
@@ -111,6 +115,9 @@
     <p class="hint">Keyboard supported · ESC to clear</p>
   </div>
 
+  </div>
+
+  <script src="WireframeBall.js?v=2" defer></script>
   <script src="Interaction.js?v=2" defer></script>
 </body>
 </html>
